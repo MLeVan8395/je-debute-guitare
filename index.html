@@ -43,6 +43,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #studio .fiche h3{margin:0 0 6px;color:var(--wood);font-size:16px}
 #studio .fiche li{margin:5px 0;line-height:1.45}
 .foot a{color:inherit}
+.share{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.share button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 15px;font-size:15px;font-weight:700}
+.surl{font-size:13.5px;color:var(--muted);word-break:break-all;user-select:all}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:14.5px;z-index:30;max-width:92vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);word-break:break-all}
 .chap{margin-top:22px}
 .chap h2{font-size:16px;text-transform:uppercase;letter-spacing:.8px;color:var(--wood);margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .chap h2 span{background:var(--wood);color:#fff;border-radius:999px;font-size:12px;padding:2px 9px;letter-spacing:0}
@@ -122,6 +126,7 @@ input[type=range]{accent-color:var(--accent);width:120px}
       <p>Joue chaque morceau avec Bernard&nbsp;: la batterie t'accompagne, le manche te montre où poser les doigts.</p>
     </div>
   </div>
+  <div class="share"><button id="shareHome">🔗 Partager l'appli</button><span class="surl">https://mlevan8395.github.io/je-debute-guitare/</span></div>
   <div class="inst hidden" id="inst"><button id="instb">📲 Installer l'appli</button><small id="offl"></small></div>
   <div class="ioshelp hidden" id="ioshelp">Sur iPhone ou iPad : dans Safari, touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut), puis <b>Sur l'écran d'accueil</b>. L'appli s'ouvrira ensuite comme les autres, même sans connexion.</div>
   <div id="chaps"></div>
@@ -132,6 +137,7 @@ input[type=range]{accent-color:var(--accent);width:120px}
   <div class="top">
     <button class="icon" id="back" aria-label="Retour à la liste">←</button>
     <div class="ttl"><h2 id="ptitle"></h2><small id="pinfo"></small></div>
+    <button class="icon" id="sharePiece" aria-label="Partager ce morceau" title="Partager ce morceau">🔗</button>
   </div>
   <div class="panel">
     <button class="play" id="play"><span id="playic">▶</span><span id="playtx">Jouer</span></button>
@@ -177,6 +183,7 @@ input[type=range]{accent-color:var(--accent);width:120px}
   </div>
   <div id="studioList"></div>
 </div>
+<div id="toast" class="hidden"></div>
 <div id="count"><span id="countn"></span></div>
 
 <script>
@@ -754,6 +761,18 @@ chip('#tMel','mel');chip('#tBass','bass');chip('#tChords','chords');chip('#tMetr
  b.onclick=()=>{S.left=!S.left;store.set('left',S.left);upd();renderNeck();if(cur)renderInfo(cur);if(lastShown)showNeck(lastShown[0],lastShown[1])}}chip('#tDrum','drum');chip('#tLoop','loop');
 chip('#tNeck','neck',()=>$('#neck').classList.toggle('hidden',!S.neck));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#player').classList.contains('hidden')){e.preventDefault();playing?stop():start(0)}});
+
+
+/* ---------- partage ---------- */
+const SHARE_URL='https://mlevan8395.github.io/je-debute-guitare/';
+function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),3500)}
+async function share(url,title){
+  try{if(navigator.share){await navigator.share({title,text:title,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Lien copié : '+url);return}catch(e){}
+  toast(url);
+}
+$('#shareHome').onclick=()=>share(SHARE_URL,'Je débute la guitare électrique – Joue avec Bernard');
+$('#sharePiece').onclick=()=>share(SHARE_URL+'#'+cur.n,`${cur.n}. ${cur.t} – Je débute la guitare électrique`);
 
 renderNeck();setBpm(S.bpm,false);route();
 
