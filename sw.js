@@ -1,5 +1,5 @@
 // Mise en cache pour l'usage hors ligne
-const CACHE = 'guitare-bernard-v3';
+const CACHE = 'guitare-bernard-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
